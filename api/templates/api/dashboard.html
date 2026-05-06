@@ -1,0 +1,279 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>UAssure Dashboard</title>
+    <link rel="stylesheet" href="{% static 'api/styles.css' %}">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-mark">U</span>
+            <div>
+                <strong>UAssure</strong>
+                <span>Academic assurance</span>
+            </div>
+        </div>
+
+        <nav class="nav" aria-label="Main navigation">
+            <a href="/" class="{% if page == 'overview' %}active{% endif %}">Overview</a>
+            <a href="/attendance/" class="{% if page == 'attendance' %}active{% endif %}">Attendance</a>
+            <a href="/grades/" class="{% if page == 'grades' %}active{% endif %}">Grades</a>
+            <a href="/admin/">Admin</a>
+        </nav>
+    </aside>
+
+    <main class="shell">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">Backend connected</p>
+                {% if page == 'attendance' %}
+                    <h1>Attendance testing</h1>
+                {% elif page == 'grades' %}
+                    <h1>Grade testing</h1>
+                {% else %}
+                    <h1>Use case overview</h1>
+                {% endif %}
+            </div>
+            <button id="refreshBtn" class="icon-button" type="button" aria-label="Refresh data" title="Refresh data">
+                <span aria-hidden="true">&#8635;</span>
+            </button>
+        </header>
+
+        {% if page == 'overview' %}
+        <section class="panel overview-panel" aria-label="Use case endpoints">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">API test map</p>
+                    <h2>Use cases for verification</h2>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Use Case</th>
+                            <th>Method</th>
+                            <th>Endpoint</th>
+                            <th>Frontend Page</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Mark Attendance</td>
+                            <td><span class="method post">POST</span></td>
+                            <td><code>/api/attendance/mark/</code></td>
+                            <td><a class="table-link" href="/attendance/">Attendance</a></td>
+                        </tr>
+                        <tr>
+                            <td>View Attendance</td>
+                            <td><span class="method get">GET</span></td>
+                            <td><code>/api/attendance/view/</code></td>
+                            <td><a class="table-link" href="/attendance/">Attendance</a></td>
+                        </tr>
+                        <tr>
+                            <td>Input Grade</td>
+                            <td><span class="method post">POST</span></td>
+                            <td><code>/api/grades/input/</code></td>
+                            <td><a class="table-link" href="/grades/">Grades</a></td>
+                        </tr>
+                        <tr>
+                            <td>Publish Grade</td>
+                            <td><span class="method post">POST</span></td>
+                            <td><code>/api/grades/publish/{id}/</code></td>
+                            <td><a class="table-link" href="/grades/">Grades</a></td>
+                        </tr>
+                        <tr>
+                            <td>Remove Unpublished Grade</td>
+                            <td><span class="method delete">DELETE</span></td>
+                            <td><code>/api/grades/delete/{id}/</code></td>
+                            <td><a class="table-link" href="/grades/">Grades</a></td>
+                        </tr>
+                        <tr>
+                            <td>View Grades</td>
+                            <td><span class="method get">GET</span></td>
+                            <td><code>/api/grades/view/</code></td>
+                            <td><a class="table-link" href="/grades/">Grades</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% endif %}
+
+        {% if page == 'attendance' %}
+        <section class="workspace single">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">Attendance</p>
+                        <h2>Mark attendance</h2>
+                    </div>
+                    <span class="status-pill">POST /api/attendance/mark/</span>
+                </div>
+
+                <form id="attendanceForm" class="form-grid">
+                    <label>
+                        Student ID
+                        <input name="student" type="number" min="1" required placeholder="1">
+                    </label>
+                    <label>
+                        Session ID
+                        <input name="session" type="number" min="1" required placeholder="1">
+                    </label>
+                    <label>
+                        Status
+                        <select name="status" required>
+                            <option value="present">Present</option>
+                            <option value="late">Late</option>
+                            <option value="absent">Absent</option>
+                        </select>
+                    </label>
+                    <button type="submit">Save attendance</button>
+                </form>
+
+                <div class="panel-heading subheading">
+                    <div>
+                        <p class="eyebrow">Attendance</p>
+                        <h2>View attendance</h2>
+                    </div>
+                    <span class="status-pill">GET /api/attendance/view/</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Student</th>
+                                <th>Session</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceRows">
+                            <tr><td colspan="4">Loading attendance...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        {% if page == 'grades' %}
+        <section class="workspace single">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">Grades</p>
+                        <h2>Input grade</h2>
+                    </div>
+                    <span class="status-pill">POST /api/grades/input/</span>
+                </div>
+
+                <form id="gradeForm" class="form-grid">
+                    <label>
+                        Student ID
+                        <input name="student" type="number" min="1" required placeholder="1">
+                    </label>
+                    <label>
+                        Course ID
+                        <input name="course" type="number" min="1" required placeholder="1">
+                    </label>
+                    <label>
+                        Score
+                        <input name="score" type="number" min="0" max="100" step="0.01" required placeholder="95">
+                    </label>
+                    <button type="submit">Add grade</button>
+                </form>
+
+                <div class="panel-heading subheading">
+                    <div>
+                        <p class="eyebrow">Grades</p>
+                        <h2>Review grades</h2>
+                    </div>
+                    <span class="status-pill">Publish workflow</span>
+                </div>
+
+                <div class="tabs" role="tablist" aria-label="Grade lists">
+                    <button class="tab active" type="button" data-tab-target="toPublishPanel" role="tab" aria-selected="true">
+                        To publish
+                    </button>
+                    <button class="tab" type="button" data-tab-target="publishedPanel" role="tab" aria-selected="false">
+                        Published
+                    </button>
+                </div>
+
+                <div id="toPublishPanel" class="tab-panel active" role="tabpanel">
+                    <div class="panel-heading compact-heading">
+                        <div>
+                            <p class="eyebrow">Grades</p>
+                            <h2>To publish</h2>
+                        </div>
+                        <span class="status-pill">GET /api/grades/unpublished/</span>
+                    </div>
+
+                    <form id="publishForm" class="publish-form">
+                        <label>
+                            Grade ID
+                            <input name="gradeId" type="number" min="1" required placeholder="1">
+                        </label>
+                        <button type="submit">Publish</button>
+                    </form>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Student</th>
+                                    <th>Course</th>
+                                    <th>Score</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="unpublishedGradeRows">
+                                <tr><td colspan="5">Loading unpublished grades...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="publishedPanel" class="tab-panel" role="tabpanel" hidden>
+                    <div class="panel-heading compact-heading">
+                        <div>
+                            <p class="eyebrow">Grades</p>
+                            <h2>View published grades</h2>
+                        </div>
+                        <span class="status-pill">GET /api/grades/view/</span>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Student</th>
+                                    <th>Course</th>
+                                    <th>Score</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gradeRows">
+                                <tr><td colspan="4">Loading grades...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <p id="toast" class="toast" role="status" aria-live="polite"></p>
+    </main>
+
+    <script src="{% static 'api/app.js' %}?v=remove-unpublished-grade"></script>
+</body>
+</html>

@@ -7,5 +7,7 @@ urlpatterns = [
 
     path('grades/input/', views.input_grade),
     path('grades/publish/<int:id>/', views.publish_grade),
+    path('grades/delete/<int:id>/', views.delete_unpublished_grade),
+    path('grades/unpublished/', views.view_unpublished_grades),
     path('grades/view/', views.view_grades),
 ]
